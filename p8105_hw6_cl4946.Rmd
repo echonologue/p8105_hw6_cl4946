@@ -168,3 +168,56 @@ weather_boot =
     beta_ratio = tmin / prcp
   )
 ```
+
+
+### Bootstrap distributions
+
+```{r weather-bootstrap-plot, fig.width=8, fig.height=4}
+weather_boot_long =
+  weather_boot |>
+  pivot_longer(
+    c(r_squared, beta_ratio),
+    names_to = "statistic",
+    values_to = "estimate"
+  ) |>
+  mutate(
+    statistic = recode(
+      statistic,
+      r_squared = "R-squared",
+      beta_ratio = "Coefficient ratio (tmin / prcp)"
+    )
+  )
+
+weather_boot_long |>
+  ggplot(aes(x = estimate)) +
+  geom_density(fill = "steelblue", alpha = 0.35) +
+  facet_wrap(~ statistic, scales = "free") +
+  labs(x = "Bootstrap estimate", y = "Density") +
+  theme_minimal()
+```
+
+The bootstrap distribution of \(R^2\) was concentrated around 0.941
+and was nearly symmetric. The coefficient ratio was centered around
+−180 and had a longer tail toward more negative values.
+
+
+### Bootstrap CI
+
+```{r weather-bootstrap-ci}
+weather_ci =
+  weather_boot_long |>
+  group_by(statistic) |>
+  summarize(
+    conf_low = quantile(estimate, 0.025),
+    conf_high = quantile(estimate, 0.975),
+    .groups = "drop"
+  )
+
+knitr::kable(
+  weather_ci,
+  digits = 4,
+  col.names = c("Statistic", "2.5th percentile", "97.5th percentile")
+)
+```
+
+
