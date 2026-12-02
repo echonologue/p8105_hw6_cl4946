@@ -6,17 +6,15 @@ output: github_document
 
 ```{r}
 library(tidyverse)
-library(dplyr)
-library(readr)
+
 ```
 
 ## Problem 1
 
-
-
 ```{r prepare-homicides}
-homicides = read_csv(
-  "data/listings.csv",
+homicides =
+  read_csv(
+  "data/homicide-data.csv",
   col_types = cols(victim_age = col_character()),
   locale = locale(encoding = "ISO-8859-1"),
   na = c("", "NA", "Unknown"),
@@ -30,8 +28,11 @@ homicides = read_csv(
     !city_state %in% c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL"),
     victim_race %in% c("White", "Black")
   ) |>
-  mutate(victim_age = as.numeric(victim_age))
+  mutate(
+    victim_age = as.numeric(victim_age),
+    victim_sex = factor(victim_sex, levels = c("Female", "Male")),
+    victim_race = factor(victim_race, levels = c("White", "Black"))
+    )|>
+  select(city_state, resolved, victim_age, victim_sex, victim_race) |>
+  drop_na()
 ```
-
-After cleaning, I had `r format(nrow(homicides), big.mark = ",")` homicide
-records across `r dplyr::n_distinct(homicides$city_state)` cities.
