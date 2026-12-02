@@ -15,22 +15,22 @@ library(readr)
 
 
 ```{r prepare-homicides}
-homicides = readr::read_csv(
-  "data/homicide-data.csv",
-  col_types = readr::cols(victim_age = readr::col_character()),
-  locale = readr::locale(encoding = "ISO-8859-1"),
+homicides = read_csv(
+  "data/listings.csv",
+  col_types = cols(victim_age = col_character()),
+  locale = locale(encoding = "ISO-8859-1"),
   na = c("", "NA", "Unknown"),
   show_col_types = FALSE
 ) |>
-  dplyr::mutate(
+  mutate(
     city_state = paste(city, toupper(state), sep = ", "),
-    resolved = dplyr::if_else(disposition == "Closed by arrest", 1L, 0L)
+    resolved = if_else(disposition == "Closed by arrest", 1L, 0L)
   ) |>
-  dplyr::filter(
+  filter(
     !city_state %in% c("Dallas, TX", "Phoenix, AZ", "Kansas City, MO", "Tulsa, AL"),
     victim_race %in% c("White", "Black")
   ) |>
-  dplyr::mutate(victim_age = as.numeric(victim_age))
+  mutate(victim_age = as.numeric(victim_age))
 ```
 
 After cleaning, I had `r format(nrow(homicides), big.mark = ",")` homicide
