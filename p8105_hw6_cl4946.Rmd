@@ -36,3 +36,36 @@ homicides =
   select(city_state, resolved, victim_age, victim_sex, victim_race) |>
   drop_na()
 ```
+
+
+
+### Baltimore
+
+```{r baltimore-model}
+baltimore_data =
+  homicides |>
+  filter(city_state == "Baltimore, MD")
+
+baltimore_fit = glm(
+  resolved ~ victim_age + victim_sex + victim_race,
+  data = baltimore_data,
+  family = binomial()
+)
+
+baltimore_or =
+  broom::tidy(baltimore_fit, conf.int = TRUE) |>
+  filter(term == "victim_sexMale") |>
+  transmute(
+    odds_ratio = exp(estimate),
+    conf_low = exp(conf.low),
+    conf_high = exp(conf.high)
+  )
+
+knitr::kable(baltimore_or, digits = 3)
+```
+
+In Baltimore, for victims of the same age and race, the estimated odds
+of solving a homicide involving a male victim were
+`r sprintf("%.3f", baltimore_or$odds_ratio)` times the odds for a homicide
+involving a female victim (95% CI
+`r sprintf("%.3f to %.3f", baltimore_or$conf_low, baltimore_or$conf_high)`).
