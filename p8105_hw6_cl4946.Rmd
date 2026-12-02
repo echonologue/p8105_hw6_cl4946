@@ -65,11 +65,7 @@ baltimore_or =
 knitr::kable(baltimore_or, digits = 3)
 ```
 
-In Baltimore, for victims of the same age and race, the estimated odds
-of solving a homicide involving a male victim were
-`r sprintf("%.3f", baltimore_or$odds_ratio)` times the odds for a homicide
-involving a female victim (95% CI
-`r sprintf("%.3f to %.3f", baltimore_or$conf_low, baltimore_or$conf_high)`).
+In Baltimore, for victims of the same age and race, the estimated odds of solving a homicide involving a male victim were `r sprintf("%.3f", baltimore_or$odds_ratio)` times the odds for a homicide involving a female victim (95% CI `r sprintf("%.3f to %.3f", baltimore_or$conf_low, baltimore_or$conf_high)`).
 
 ### Adjusted odds ratios by city
 
@@ -118,10 +114,7 @@ city_or |>
   theme_minimal()
 ```
 
-The adjusted odds ratio was below 1 in `r sum(city_or$odds_ratio < 1)`
-of `r nrow(city_or)` cities. In `r sum(city_or$conf_high < 1)` cities,
-the entire 95% confidence interval fell below 1, indicating lower odds
-of solving homicides involving male victims after adjusting for age and race.
+The adjusted odds ratio was below 1 in `r sum(city_or$odds_ratio < 1)` of `r nrow(city_or)` cities. In `r sum(city_or$conf_high < 1)` cities, the entire 95% confidence interval fell below 1, indicating lower odds of solving homicides involving male victims after adjusting for age and race.
 
 
 ## Problem 2“
@@ -139,8 +132,7 @@ weather_fit = lm(tmax ~ tmin + prcp, data = weather_data)
 weather_r_squared = broom::glance(weather_fit)$r.squared
 ```
 
-The model used `r format(nrow(weather_data), big.mark = ",")` daily
-observations and had an \(R^2\) of `r sprintf("%.3f", weather_r_squared)`.
+The model used `r format(nrow(weather_data), big.mark = ",")` daily observations and had an \(R^2\) of `r sprintf("%.3f", weather_r_squared)`.
 
 ### Bootstrap estimates
 
@@ -196,9 +188,7 @@ weather_boot_long |>
   theme_minimal()
 ```
 
-The bootstrap distribution of \(R^2\) was concentrated around 0.941
-and was nearly symmetric. The coefficient ratio was centered around
-−180 and had a longer tail toward more negative values.
+The bootstrap distribution of \(R^2\) was concentrated around 0.941 and was nearly symmetric. The coefficient ratio was centered around −180 and had a longer tail toward more negative values.
 
 
 ### Bootstrap CI
@@ -220,4 +210,52 @@ knitr::kable(
 )
 ```
 
+## Problem 3
 
+### Prepare the birthweight data
+
+```{r }
+birthweight =
+  read_csv("data/birthweight.csv", show_col_types = FALSE) |>
+  mutate(
+    babysex = factor(babysex, levels = c(1, 2), labels = c("Male", "Female")),
+    frace = factor(
+      frace,
+      levels = c(1, 2, 3, 4, 8, 9),
+      labels = c("White", "Black", "Asian", "Puerto Rican", "Other", "Unknown")
+    ),
+    mrace = factor(
+      mrace,
+      levels = c(1, 2, 3, 4, 8),
+      labels = c("White", "Black", "Asian", "Puerto Rican", "Other")
+    ),
+    malform = factor(malform, levels = c(0, 1), labels = c("Absent", "Present"))
+  )
+
+missing_values = sum(is.na(birthweight))
+```
+
+### Proposed birthweight model
+
+For the regression model for birthweigh, I want to choose a  head circumference and length as measures of newborn size and inluded gestational age to account for differences in time spent in the womb. I also  want  to include the infant sex and maternal smoking. this is because I assumed that there is associattion with birthweight
+
+```{r birthweight-model, fig.width=7, fig.height=4}
+birthweight_fit = lm(
+  bwt ~ bhead + blength + gaweeks + babysex + smoken,
+  data = birthweight
+)
+
+birthweight_diagnostics =
+  birthweight |>
+  modelr::add_predictions(birthweight_fit) |>
+  modelr::add_residuals(birthweight_fit)
+
+birthweight_diagnostics |>
+  ggplot(aes(x = pred, y = resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
+  geom_point(alpha = 0.25) +
+  labs(x = "Fitted birthweight (g)", y = "Residual (g)") +
+  theme_minimal()
+```
+
+Most residuals were centered near zero. One birth with a low fitted weight had a large positive residual, this mean that  the model substantially underpredicted its birthweght.
