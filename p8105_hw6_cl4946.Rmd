@@ -121,3 +121,24 @@ The adjusted odds ratio was below 1 in `r sum(city_or$odds_ratio < 1)`
 of `r nrow(city_or)` cities. In `r sum(city_or$conf_high < 1)` cities,
 the entire 95% confidence interval fell below 1, indicating lower odds
 of solving homicides involving male victims after adjusting for age and race.
+
+
+## Problem 2“
+
+### Central Park weather model
+```{r}
+library(p8105.datasets)
+data("weather_df")
+
+weather_data =
+  weather_df |>
+  select(tmax, tmin, prcp) |>
+  drop_na()
+
+weather_fit = lm(tmax ~ tmin + prcp, data = weather_data)
+weather_r_squared = broom::glance(weather_fit)$r.squared
+```
+
+The model used `r format(nrow(weather_data), big.mark = ",")` daily
+observations and had an \(R^2\) of `r sprintf("%.3f", weather_r_squared)`.
+
