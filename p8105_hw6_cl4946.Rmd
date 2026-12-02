@@ -6,6 +6,7 @@ output: github_document
 
 ```{r}
 library(tidyverse)
+library(p8105.datasets)
 
 ```
 
@@ -127,7 +128,6 @@ of solving homicides involving male victims after adjusting for age and race.
 
 ### Central Park weather model
 ```{r}
-library(p8105.datasets)
 data("weather_df")
 
 weather_data =
