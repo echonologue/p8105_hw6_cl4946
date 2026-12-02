@@ -69,3 +69,55 @@ of solving a homicide involving a male victim were
 `r sprintf("%.3f", baltimore_or$odds_ratio)` times the odds for a homicide
 involving a female victim (95% CI
 `r sprintf("%.3f to %.3f", baltimore_or$conf_low, baltimore_or$conf_high)`).
+
+### Adjusted odds ratios by city
+
+```{r city-models}
+city_or =
+  homicides |>
+  nest(data = -city_state) |>
+  mutate(
+    models = purrr::map(data, \(city_data) {
+      glm(
+        resolved ~ victim_age + victim_sex + victim_race,
+        data = city_data,
+        family = binomial()
+      )
+    }),
+    results = purrr::map(models, \(fit) broom::tidy(fit, conf.int = TRUE))
+  ) |>
+  select(city_state, results) |>
+  unnest(results) |>
+  filter(term == "victim_sexMale") |>
+  transmute(
+    city_state,
+    odds_ratio = exp(estimate),
+    conf_low = exp(conf.low),
+    conf_high = exp(conf.high)
+  ) |>
+  arrange(odds_ratio)
+```
+
+
+### Comparison across cities
+
+```{r city-or-plot, fig.width=8, fig.height=11}
+city_or |>
+  ggplot(aes(x = reorder(city_state, odds_ratio), y = odds_ratio)) +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "grey50") +
+  geom_errorbar(aes(ymin = conf_low, ymax = conf_high), width = 0.15) +
+  geom_point() +
+  scale_y_log10(breaks = c(0.125, 0.25, 0.5, 1, 2, 4)) +
+  coord_flip() +
+  labs(
+    title = "Odds of solving a homicide by victim sex",
+    x = NULL,
+    y = "Adjusted odds ratio for male vs. female victims (log scale)"
+  ) +
+  theme_minimal()
+```
+
+The adjusted odds ratio was below 1 in `r sum(city_or$odds_ratio < 1)`
+of `r nrow(city_or)` cities. In `r sum(city_or$conf_high < 1)` cities,
+the entire 95% confidence interval fell below 1, indicating lower odds
+of solving homicides involving male victims after adjusting for age and race.
